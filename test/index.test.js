@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import worker, { Limiter } from "../src/index.js";
 
-const LINK = "https://github.com/tn3w/Shelf/issues/1";
+const LINK = "https://github.com/shelf-books/android/issues/1";
 const BUG = "Shelf 1.2.3 bug report: Reader closes";
 const TEXT = "It closes, says @someone.\n\nSent from Shelf\n--- log ---\nline one";
 
@@ -14,7 +14,7 @@ beforeEach(() => {
   issues = [];
   github = async () => Response.json({ html_url: LINK }, { status: 201 });
   globalThis.fetch = async (url, { headers, body }) => {
-    assert.equal(url, "https://api.github.com/repos/tn3w/Shelf/issues");
+    assert.equal(url, "https://api.github.com/repos/shelf-books/android/issues");
     assert.equal(headers.Authorization, "Bearer secret");
     issues.push(JSON.parse(body));
     return github();

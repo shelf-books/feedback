@@ -2,7 +2,7 @@ import { EmailMessage } from "cloudflare:email";
 import { DurableObject } from "cloudflare:workers";
 import PostalMime from "postal-mime";
 
-const REPOSITORY = "tn3w/Shelf";
+const REPOSITORY = "shelf-books/android";
 const SUBJECT = /^Shelf (\d+\.\d+\.\d+) (bug report|feature request)(?:: (.+))?$/;
 const MARKER = "Sent from Shelf";
 const LOG_MARKER = "--- log ---";

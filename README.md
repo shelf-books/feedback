@@ -1,7 +1,7 @@
 # Shelf feedback
 
 A Cloudflare Email Worker that turns feedback mails from
-[Shelf for Android](https://github.com/tn3w/Shelf) into GitHub issues, so nobody needs a
+[Shelf for Android](https://github.com/shelf-books/android) into GitHub issues, so nobody needs a
 GitHub account to report a bug.
 
 1. The app writes the mail: kind, version, description and, if wanted, a log.
