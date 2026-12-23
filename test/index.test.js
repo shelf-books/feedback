@@ -116,9 +116,12 @@ test("a sender gets three reports a day, all senders thirty", async () => {
   assert.equal(issues.length, 30);
 });
 
-test("the mail is forwarded when GitHub refuses or cannot be reached", async () => {
-  github = async () => new Response(null, { status: 500 });
+test("the mail is forwarded when GitHub refuses or cannot be reached", async (context) => {
+  const log = context.mock.method(console, "error", () => {});
+
+  github = async () => new Response("Bad credentials", { status: 401 });
   assert.equal((await send(BUG, TEXT)).forwarded, "fallback@example.org");
+  assert.deepEqual(log.mock.calls[0].arguments.slice(1), [401, "Bad credentials"]);
 
   github = async () => Promise.reject(new TypeError("fetch failed"));
   assert.equal((await send(BUG, TEXT)).forwarded, "fallback@example.org");

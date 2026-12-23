@@ -27,8 +27,11 @@ export default {
     if (!(await allowed(env, message.from))) return message.setReject("Too many reports");
 
     const report = issue(`Shelf ${version} ${kind}`, kind, title, text);
-    const response = await createIssue(env, report).catch(() => null);
-    if (!response?.ok) return message.forward(env.FALLBACK);
+    const response = await createIssue(env, report).catch(console.error);
+    if (!response?.ok) {
+      console.error("GitHub took no issue:", response?.status, await response?.text());
+      return message.forward(env.FALLBACK);
+    }
 
     const { html_url: link } = await response.json();
     await message.reply(confirmation(message, email, subject, link)).catch(() => {});
