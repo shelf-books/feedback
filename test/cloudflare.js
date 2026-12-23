@@ -1,7 +1,9 @@
 import { registerHooks } from "node:module";
 
 const source = `
-  export class DurableObject { constructor(ctx) { this.ctx = ctx; } }
+  export class DurableObject {
+    constructor(ctx, env) { Object.assign(this, { ctx, env }); }
+  }
   export class EmailMessage {
     constructor(from, to, raw) { Object.assign(this, { from, to, raw }); }
   }

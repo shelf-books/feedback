@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
-import worker, { Limiter } from "../src/index.js";
+import worker, { GitHub, Limiter } from "../src/index.js";
 
 const LINK = "https://github.com/shelf-books/android/issues/1";
 const BUG = "Shelf 1.2.3 bug report: Reader closes";
@@ -25,6 +25,7 @@ beforeEach(() => {
     FALLBACK: "fallback@example.org",
     LIMITER: { getByName: () => limiter },
   };
+  env.GITHUB = { getByName: () => new GitHub({}, env) };
 });
 
 function storage() {

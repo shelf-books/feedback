@@ -27,13 +27,10 @@ export default {
     if (!(await allowed(env, message.from))) return message.setReject("Too many reports");
 
     const report = issue(`Shelf ${version} ${kind}`, kind, title, text);
-    const response = await createIssue(env, report).catch(console.error);
-    if (!response?.ok) {
-      console.error("GitHub took no issue:", response?.status, await response?.text());
-      return message.forward(env.FALLBACK);
-    }
+    const github = env.GITHUB.getByName("issues");
+    const link = await github.createIssue(report).catch(console.error);
+    if (!link) return message.forward(env.FALLBACK);
 
-    const { html_url: link } = await response.json();
     await message.reply(confirmation(message, email, subject, link)).catch(() => {});
   },
 };
@@ -68,6 +65,27 @@ export class Limiter extends DurableObject {
   }
 }
 
+export class GitHub extends DurableObject {
+  async createIssue(report) {
+    const response = await fetch(`https://api.github.com/repos/${REPOSITORY}/issues`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${this.env.GITHUB_TOKEN}`,
+        Accept: "application/vnd.github+json",
+        "User-Agent": "shelf-feedback",
+      },
+      body: JSON.stringify(report),
+    });
+    if (!response.ok) {
+      console.error("GitHub took no issue:", response.status, await response.text());
+      return null;
+    }
+
+    const { html_url: link } = await response.json();
+    return link;
+  }
+}
+
 function issue(subject, kind, title, text) {
   const [report, log = ""] = text.split(LOG_MARKER);
   const description = defuseMentions(report.replace(MARKER, "").trim())
@@ -88,18 +106,6 @@ function logDetails(log) {
   if (!log) return "";
   const tail = log.slice(-MAX_LOG).replaceAll("```", "'''");
   return `<details><summary>Log</summary>\n\n\`\`\`text\n${tail}\n\`\`\`\n</details>`;
-}
-
-function createIssue(env, report) {
-  return fetch(`https://api.github.com/repos/${REPOSITORY}/issues`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${env.GITHUB_TOKEN}`,
-      Accept: "application/vnd.github+json",
-      "User-Agent": "shelf-feedback",
-    },
-    body: JSON.stringify(report),
-  });
 }
 
 function confirmation(message, email, subject, link) {

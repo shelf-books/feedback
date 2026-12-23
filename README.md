@@ -9,7 +9,10 @@ GitHub account to report a bug.
 3. The sender gets a reply with the link.
 
 Other mails are rejected, as are more than 3 reports per sender or 30 in total within a day.
-If GitHub fails, the mail is forwarded to a person instead.
+If GitHub fails, the mail is forwarded to a person instead and `npx wrangler tail` shows why.
+
+GitHub is called from a Durable Object: requests made directly by an Email Worker use the TLS
+settings of its zone, and with Authenticated Origin Pulls on they fail with error 525.
 
 **Privacy:** the issue holds the text and the log, never the address of the sender. For the
 daily limit the Worker keeps a hash of the address for up to a day.
