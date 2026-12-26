@@ -1,3 +1,6 @@
+// Copyright the Shelf contributors
+// SPDX-License-Identifier: MIT
+
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 import * as fc from "fast-check";

@@ -1,3 +1,6 @@
+# Copyright the Shelf contributors
+# SPDX-License-Identifier: MIT
+
 name: CI
 
 on:
@@ -14,6 +17,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Copyright and license lines
+        run: |
+          for line in "Copyright the Shelf contributors" "SPDX-License-Identifier: MIT"; do
+            ! git grep -L "$line" -- "*.rs" "*.js" "*.py" .github/workflows | grep . || exit 1
+          done
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
