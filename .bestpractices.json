@@ -236,5 +236,11 @@
   "input_validation_status": "Met",
   "input_validation_justification": "Only mails up to 512 KB with the subject and marker of the app are accepted, and lengths are limited: https://github.com/shelf-books/feedback/blob/main/.github/SECURITY.md#how-the-worker-is-protected",
   "regression_tests_added50_status": "Met",
-  "regression_tests_added50_justification": "The fix for mails full of blank lines came with a test: https://github.com/shelf-books/feedback/pull/5"
+  "regression_tests_added50_justification": "The fix for mails full of blank lines came with a test: https://github.com/shelf-books/feedback/pull/5",
+  "know_secure_design_status": "Met",
+  "know_secure_design_justification": "The maintainer confirms knowing these principles. The Worker applies them, for example with a token for one repository only, daily limits and least privilege in every workflow: https://github.com/shelf-books/feedback/blob/main/.github/SECURITY.md#how-the-worker-is-protected",
+  "know_common_errors_status": "Met",
+  "know_common_errors_justification": "The maintainer confirms knowing the common errors and how to counter them. For example, a pattern that was slow on crafted mails is fixed, and mails are tested with random content: https://github.com/shelf-books/feedback/pull/5",
+  "dynamic_analysis_enable_assertions_status": "Unmet",
+  "dynamic_analysis_enable_assertions_justification": "The Worker has no assertions of its own. The tests with random inputs assert its answers: https://github.com/shelf-books/feedback/blob/main/test/index.test.js"
 }
