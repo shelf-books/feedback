@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
+import * as fc from "fast-check";
 import worker, { GitHub, Limiter } from "../src/index.js";
 
 const LINK = "https://github.com/shelf-books/android/issues/1";
@@ -37,7 +38,9 @@ function storage() {
       for (const [key, value] of Object.entries(entries)) values.set(key, value);
     },
     getAlarm: async () => alarm,
-    setAlarm: async (time) => void (alarm = time),
+    setAlarm: async (time) => {
+      alarm = time;
+    },
     deleteAll: async () => values.clear(),
   };
 }
@@ -58,9 +61,9 @@ async function send(subject, text, from = "reader@example.org") {
       to: "feedback@example.org",
       raw,
       rawSize: raw.length,
-      setReject: (reason) => void (result.rejected = reason),
-      forward: async (address) => void (result.forwarded = address),
-      reply: async (message) => void (result.reply = message),
+      setReject: (reason) => Object.assign(result, { rejected: reason }),
+      forward: async (address) => Object.assign(result, { forwarded: address }),
+      reply: async (message) => Object.assign(result, { reply: message }),
     },
     env,
   );
@@ -74,9 +77,9 @@ test("a bug report becomes an issue and the sender gets its link", async () => {
   assert.equal(issue.title, "Reader closes");
   assert.deepEqual(issue.labels, ["bug", "from-app"]);
   assert.match(issue.body, /^> Shelf 1\.2\.3 bug report\n\nIt closes/);
-  assert.match(issue.body, /<summary>Log<\/summary>[^]*line one/);
+  assert.match(issue.body, /<summary>Log<\/summary>[\s\S]*line one/);
   assert.equal(reply.to, "reader@example.org");
-  assert.ok(reply.raw.includes(LINK));
+  assert.equal(reply.raw.split("\r\n").at(-3), LINK);
 });
 
 test("the address of the sender stays out of the issue", async () => {
@@ -126,4 +129,31 @@ test("the mail is forwarded when GitHub refuses or cannot be reached", async (co
 
   github = async () => Promise.reject(new TypeError("fetch failed"));
   assert.equal((await send(BUG, TEXT)).forwarded, "fallback@example.org");
+});
+
+test("a mail full of blank lines is read quickly", async () => {
+  const started = performance.now();
+  await send(BUG, `${TEXT}${"\n".repeat(400_000)}x`);
+
+  assert.ok(performance.now() - started < 5000);
+});
+
+test("any mail is answered without an error, mentions or the sender", async () => {
+  const parts = ["@someone", "--- log ---", "Sent from Shelf", "```", "\n", "</details>"];
+  const text = fc
+    .array(fc.oneof(fc.constantFrom(...parts), fc.string({ unit: "binary" })))
+    .map((parts) => parts.join(""));
+  await fc.assert(
+    fc.asyncProperty(fc.string(), text, async (title, text) => {
+      issues.length = 0;
+      env.LIMITER = { getByName: () => ({ allow: async () => true }) };
+      await send(`${BUG}${title}`, `${text}\nSent from Shelf`);
+
+      for (const { title, body } of issues) {
+        assert.ok(title.length > 0 && title.length <= 100);
+        assert.doesNotMatch(title + body.split("<details>")[0], /@(?!\u200b)/);
+      }
+    }),
+    { numRuns: 1000 },
+  );
 });

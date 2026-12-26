@@ -6,7 +6,7 @@ const REPOSITORY = "shelf-books/android";
 const SUBJECT = /^Shelf (\d+\.\d+\.\d+) (bug report|feature request)(?:: (.+))?$/;
 const MARKER = "Sent from Shelf";
 const LOG_MARKER = "--- log ---";
-const MAIL_SIGNATURE = /^\s*Sent (from|with) \[?Proton ?Mail\b.*$/gim;
+const MAIL_SIGNATURE = /^[ \t]*Sent (from|with) \[?Proton ?Mail\b.*$/gim;
 const LABELS = { "bug report": "bug", "feature request": "enhancement" };
 const MAX_MESSAGE_BYTES = 512 * 1024;
 const MAX_DESCRIPTION = 10_000;
@@ -16,7 +16,8 @@ const DAILY_TOTAL = 30;
 
 export default {
   async email(message, env) {
-    if (message.rawSize > MAX_MESSAGE_BYTES) return message.setReject("Message too large");
+    if (message.rawSize > MAX_MESSAGE_BYTES)
+      return message.setReject("Message too large");
 
     const email = await PostalMime.parse(message.raw);
     const subject = email.subject?.replace(/\s+/g, " ").trim() ?? "";
@@ -88,8 +89,10 @@ export class GitHub extends DurableObject {
 
 function issue(subject, kind, title, text) {
   const [report, log = ""] = text.split(LOG_MARKER);
-  const description = defuseMentions(report.replace(MARKER, "").trim())
-    .slice(0, MAX_DESCRIPTION);
+  const description = defuseMentions(report.replace(MARKER, "").trim()).slice(
+    0,
+    MAX_DESCRIPTION,
+  );
   const heading = defuseMentions(title ?? description.split("\n")[0]).slice(0, 100);
   const body = [`> ${subject}`, description, logDetails(log.trim())]
     .filter(Boolean)
