@@ -3,6 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "check": "biome check --error-on-warnings --indent-style=space --line-width=90 src test",
+    "format": "npm run check -- --write",
     "test": "node --import ./test/cloudflare.js --test",
     "deploy": "wrangler deploy"
   },
@@ -10,6 +12,8 @@
     "postal-mime": "^4.3.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.12",
+    "fast-check": "^5.0.1",
     "wrangler": "^4.177.0"
   }
 }
